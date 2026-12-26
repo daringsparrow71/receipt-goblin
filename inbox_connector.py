@@ -26,10 +26,11 @@ def process(records, today=None):
             skipped.append({"invoice": rec.get("invoice", ""), "reason": "not_past_due"})
             continue
         f = followup(rec.get("lang", "en"), rec.get("client", ""), rec.get("invoice", ""),
-                     rec.get("amount", ""), due, rec.get("payment_ref", ""))
+                     rec.get("amount", ""), due, rec.get("payment_ref", ""), today=today)
         receipt = delivery_receipt(f["message"].encode(), rec.get("invoice", ""), issued=today)
         outbox.append({"invoice": rec.get("invoice", ""), "client": rec.get("client", ""),
-                       "lang": f["lang"], "message": f["message"],
+                       "lang": f["lang"], "stage": f["stage"], "days_overdue": f["days_overdue"],
+                       "message": f["message"],
                        "payment_ref_included": f["payment_ref_included"],
                        "receipt": receipt})
     return {"generated": len(outbox), "skipped": skipped, "outbox": outbox}
