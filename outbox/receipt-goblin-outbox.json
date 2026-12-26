@@ -1,0 +1,45 @@
+{
+  "generated": 2,
+  "skipped": [
+    {
+      "invoice": "INV-2026-016",
+      "reason": "not_past_due"
+    }
+  ],
+  "outbox": [
+    {
+      "invoice": "INV-2026-014",
+      "client": "Taller Ejemplo SA",
+      "lang": "es",
+      "stage": "firm",
+      "days_overdue": 16,
+      "message": "Asunto: Segundo recordatorio - factura INV-2026-014 por $1,250.00, 16 días de atraso\nHola Taller Ejemplo SA, te escribo de nuevo por la factura INV-2026-014 por $1,250.00, vencida el 2026-12-10 (hace 16 días). ¿Me confirmas hoy la fecha de pago? Si hay algún problema con la factura, dime ahora y lo resolvemos el mismo día. Gracias.\nReferencia de pago (CLABE): 002010077777777771",
+      "payment_ref_included": true,
+      "receipt": {
+        "invoice": "INV-2026-014",
+        "sha256": "a9e70eec90ad0e9da2afb0521c8e67ab490f17107b4f7cf5112991bf985f4908",
+        "bytes": 385,
+        "issued": "2026-12-26",
+        "goblin": "receipt-goblin/0.1",
+        "receipt_id": "fd6ac1a7611bf3b3"
+      }
+    },
+    {
+      "invoice": "INV-2026-015",
+      "client": "Example Studio LLC",
+      "lang": "en",
+      "stage": "firm",
+      "days_overdue": 25,
+      "message": "Subject: Second reminder - invoice INV-2026-015 for $480.00, 25 days overdue\nHi Example Studio LLC, following up again on invoice INV-2026-015 for $480.00, due 2026-12-01 (25 days ago). Could you confirm the payment date today? If there's an issue with the invoice, tell me now and we'll fix it the same day. Thanks.\nPayment reference (IBAN): DE89370400440532013000",
+      "payment_ref_included": true,
+      "receipt": {
+        "invoice": "INV-2026-015",
+        "sha256": "7863c5035394ce1888e671025884ea2e130e9ea197f06b052243faf74b2bf650",
+        "bytes": 365,
+        "issued": "2026-12-26",
+        "goblin": "receipt-goblin/0.1",
+        "receipt_id": "3350f9bb4ddccf91"
+      }
+    }
+  ]
+}
