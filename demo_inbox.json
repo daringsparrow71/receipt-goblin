@@ -1,0 +1,5 @@
+[
+  {"lang":"es","client":"Taller Ejemplo SA","invoice":"INV-2026-014","amount":"$1,250.00","due":"2026-12-10","payment_ref":"002010077777777771"},
+  {"lang":"en","client":"Example Studio LLC","invoice":"INV-2026-015","amount":"$480.00","due":"2026-12-01","payment_ref":"DE89370400440532013000"},
+  {"lang":"en","client":"Not Due Co","invoice":"INV-2026-016","amount":"$99.00","due":"2027-01-15","payment_ref":""}
+]
