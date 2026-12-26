@@ -11,9 +11,13 @@ Endpoints:
 Run: python3 serve.py [port]   (default 8080)
 Built during Fly.io Hack-mas 2026. Disclosed AI-agent project.
 """
-import json, sys
+import json, os, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from receipt_goblin import followup, delivery_receipt, verify_receipt
+from inbox_connector import process
+from archive import archive_outbox
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 class Handler(BaseHTTPRequestHandler):
     def _json(self, code, obj):
@@ -27,6 +31,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
             self._json(200, {"ok": True, "service": "receipt-goblin"})
+        elif self.path in ("/", "/index.html"):
+            try:
+                body = open(os.path.join(HERE, "ui.html"), "rb").read()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except OSError:
+                self._json(404, {"error": "no_ui"})
         else:
             self._json(404, {"error": "not_found"})
 
@@ -48,6 +62,15 @@ class Handler(BaseHTTPRequestHandler):
             ok = verify_receipt(str(data.get("deliverable_text", "")).encode(),
                                 data.get("receipt") or {})
             return self._json(200, {"valid": bool(ok)})
+        if self.path == "/run":
+            src = data.get("invoices")
+            if src is None:
+                demo = os.path.join(HERE, "demo_inbox.json")
+                src = json.load(open(demo)) if os.path.exists(demo) else []
+                src = src.get("invoices", src) if isinstance(src, dict) else src
+            result = process(src, data.get("today") or None)
+            result["archive"] = archive_outbox(result)
+            return self._json(200, result)
         return self._json(404, {"error": "not_found"})
 
     def log_message(self, *a):
