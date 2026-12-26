@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt Goblin — Cobrador Bilingüe</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;background:#0f1f14;color:#e8f5e9}
+  h1{font-size:1.6rem} .card{background:#17301f;border:1px solid #2e5d3a;border-radius:12px;padding:1rem;margin:1rem 0}
+  label{display:block;margin:.5rem 0 .2rem;font-size:.9rem} input,select{width:100%;padding:.5rem;border-radius:8px;border:1px solid #2e5d3a;background:#0f1f14;color:#e8f5e9}
+  button{background:#37b24d;color:#fff;border:0;border-radius:8px;padding:.6rem 1rem;cursor:pointer;margin-top:.7rem}
+  pre{white-space:pre-wrap;background:#0a140c;border-radius:8px;padding:.8rem;font-size:.82rem;overflow:auto}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+  body.sweater{background:repeating-linear-gradient(45deg,#c92a2a 0 40px,#2b8a3e 40px 80px,#e67700 80px 120px);color:#fff}
+  body.sweater .card{background:#ffe066;color:#5f0a0a;border:4px dashed #c92a2a;font-family:"Comic Sans MS",cursive}
+  body.sweater button{background:#c92a2a;font-size:1.1rem;transform:rotate(-2deg)}
+</style>
+</head>
+<body>
+<h1>🧾 Receipt Goblin <small>/ Cobrador Bilingüe</small></h1>
+<p>Your personal agent that chases late invoices in English &amp; Spanish, <b>refuses to send a payment
+reference that doesn't validate</b> (IBAN mod-97 · CLABE check digit), and seals every follow-up with a
+<b>SHA-256 verifiable receipt</b>. It lives on a Fly.io Sprite and archives its work through a Sprites
+connector — the credential never enters the Sprite.</p>
+<button id="sweaterBtn" type="button">🎄 Ugly Sweater Mode</button>
+
+<div class="card">
+  <h2>Try it / Pruébalo</h2>
+  <div class="row">
+    <div><label>Language / Idioma</label>
+      <select id="lang"><option value="es">Español</option><option value="en">English</option></select></div>
+    <div><label>Client / Cliente</label><input id="client" value="Cliente Demo"></div>
+  </div>
+  <div class="row">
+    <div><label>Invoice / Factura</label><input id="invoice" value="INV-001"></div>
+    <div><label>Amount / Monto</label><input id="amount" value="$250.00"></div>
+  </div>
+  <div class="row">
+    <div><label>Due date / Vencimiento</label><input id="due" type="date" value="2026-11-20"></div>
+    <div><label>Payment ref (CLABE/IBAN)</label><input id="ref" value="002010077777777771"></div>
+  </div>
+  <button id="go" type="button">Generate follow-up / Generar recordatorio</button>
+  <pre id="out">…</pre>
+</div>
+
+<div class="card">
+  <h2>Run the agent / Ejecuta el agente</h2>
+  <p>Processes the demo inbox: past-due invoices get an escalated follow-up (friendly → firm → final)
+  plus a sealed receipt; the outbox is archived through the connector when one is attached.</p>
+  <button id="run" type="button">Run / Ejecutar</button>
+  <pre id="runout">…</pre>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+$("sweaterBtn").onclick=()=>document.body.classList.toggle("sweater");
+$("go").onclick=async()=>{
+  const body={lang:$("lang").value,client:$("client").value,invoice:$("invoice").value,
+    amount:$("amount").value,due:$("due").value,payment_ref:$("ref").value};
+  const r=await fetch("/followup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json();
+  $("out").textContent=`stage: ${j.stage} · days overdue: ${j.days_overdue} · payment ref included: ${j.payment_ref_included}\n\n${j.message}`;
+};
+$("run").onclick=async()=>{
+  const r=await fetch("/run",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+  $("runout").textContent=JSON.stringify(await r.json(),null,2);
+};
+</script>
+</body>
+</html>
