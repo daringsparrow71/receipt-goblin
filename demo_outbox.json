@@ -1,0 +1,41 @@
+{
+  "generated": 2,
+  "skipped": [
+    {
+      "invoice": "INV-2026-016",
+      "reason": "not_past_due"
+    }
+  ],
+  "outbox": [
+    {
+      "invoice": "INV-2026-014",
+      "client": "Taller Ejemplo SA",
+      "lang": "es",
+      "message": "Asunto: Recordatorio amable - factura INV-2026-014 por $1,250.00 vencida el 2026-12-10\nHola Taller Ejemplo SA, espero que estes bien. Te recuerdo que la factura INV-2026-014 por $1,250.00 vencio el 2026-12-10. Si el pago ya viene en camino, gracias - ignora este mensaje. Si no, te reenvio la factura enseguida. Gracias!\nReferencia de pago (CLABE): 002010077777777771",
+      "payment_ref_included": true,
+      "receipt": {
+        "invoice": "INV-2026-014",
+        "sha256": "5d92403c9a1c218e856678a73748cd8fb76b23a30575ba32fe45ed230a7fada3",
+        "bytes": 367,
+        "issued": "2026-12-26",
+        "goblin": "receipt-goblin/0.1",
+        "receipt_id": "189ddb93eed3a474"
+      }
+    },
+    {
+      "invoice": "INV-2026-015",
+      "client": "Example Studio LLC",
+      "lang": "en",
+      "message": "Subject: Friendly reminder - invoice INV-2026-015 for $480.00 due 2026-12-01\nHi Example Studio LLC, I hope you're well. This is a friendly reminder that invoice INV-2026-015 for $480.00 was due on 2026-12-01. If payment is already on its way, thank you - please disregard this note. Otherwise I can resend the invoice right away. Thanks!\nPayment reference (IBAN): DE89370400440532013000",
+      "payment_ref_included": true,
+      "receipt": {
+        "invoice": "INV-2026-015",
+        "sha256": "f85edc1a5e1a5b25de4d639746fbe137baa8f83f817493967cb6e6d381aeb9f4",
+        "bytes": 386,
+        "issued": "2026-12-26",
+        "goblin": "receipt-goblin/0.1",
+        "receipt_id": "3607aedc2a7b3c97"
+      }
+    }
+  ]
+}
