@@ -32,21 +32,66 @@ def validate_payment_ref(ref: str) -> dict:
         return {"kind": "IBAN", "valid": iban_valid(r)}
     return {"kind": "unknown", "valid": False}
 
+def days_overdue(due: str, today: str = "") -> int:
+    try:
+        d = date.fromisoformat((due or "")[:10])
+        t = date.fromisoformat(today[:10]) if today else date.today()
+        return max(0, (t - d).days)
+    except ValueError:
+        return 0
+
+def stage_for(days: int) -> str:
+    if days >= 30:
+        return "final"
+    if days >= 14:
+        return "firm"
+    return "friendly"
+
+# Escalation ladder: friendly (1-13 days) -> firm (14-29) -> final notice (30+).
 TEMPLATES = {
-    "en": ("Subject: Friendly reminder - invoice {invoice} for {amount} due {due}\n"
-           "Hi {client}, I hope you're well. This is a friendly reminder that invoice {invoice} "
-           "for {amount} was due on {due}. If payment is already on its way, thank you - "
-           "please disregard this note. Otherwise I can resend the invoice right away. Thanks!"),
-    "es": ("Asunto: Recordatorio amable - factura {invoice} por {amount} vencida el {due}\n"
-           "Hola {client}, espero que estes bien. Te recuerdo que la factura {invoice} "
-           "por {amount} vencio el {due}. Si el pago ya viene en camino, gracias - "
-           "ignora este mensaje. Si no, te reenvio la factura enseguida. Gracias!"),
+    ("en", "friendly"): (
+        "Subject: Friendly reminder - invoice {invoice} for {amount} due {due}\n"
+        "Hi {client}, I hope you're well. This is a friendly reminder that invoice {invoice} "
+        "for {amount} was due on {due}. If payment is already on its way, thank you - "
+        "please disregard this note. Otherwise I can resend the invoice right away. Thanks!"),
+    ("en", "firm"): (
+        "Subject: Second reminder - invoice {invoice} for {amount}, {days} days overdue\n"
+        "Hi {client}, following up again on invoice {invoice} for {amount}, due {due} "
+        "({days} days ago). Could you confirm the payment date today? If there's an issue "
+        "with the invoice, tell me now and we'll fix it the same day. Thanks."),
+    ("en", "final"): (
+        "Subject: Final notice - invoice {invoice} for {amount}, {days} days overdue\n"
+        "Hi {client}, this is the final reminder for invoice {invoice} for {amount}, due {due}. "
+        "Please arrange payment within 5 business days or contact me today to agree on a plan; "
+        "after that I'll have to pause further work and may add the late fee in our agreement. "
+        "If payment is already sent, please share the receipt so I can close this out."),
+    ("es", "friendly"): (
+        "Asunto: Recordatorio amable - factura {invoice} por {amount} vencida el {due}\n"
+        "Hola {client}, espero que estés bien. Te recuerdo que la factura {invoice} "
+        "por {amount} venció el {due}. Si el pago ya viene en camino, gracias - "
+        "ignora este mensaje. Si no, te reenvío la factura enseguida. ¡Gracias!"),
+    ("es", "firm"): (
+        "Asunto: Segundo recordatorio - factura {invoice} por {amount}, {days} días de atraso\n"
+        "Hola {client}, te escribo de nuevo por la factura {invoice} por {amount}, vencida el "
+        "{due} (hace {days} días). ¿Me confirmas hoy la fecha de pago? Si hay algún problema "
+        "con la factura, dime ahora y lo resolvemos el mismo día. Gracias."),
+    ("es", "final"): (
+        "Asunto: Último aviso - factura {invoice} por {amount}, {days} días de atraso\n"
+        "Hola {client}, este es el último recordatorio por la factura {invoice} por {amount}, "
+        "vencida el {due}. Por favor realiza el pago en un plazo de 5 días hábiles o escríbeme "
+        "hoy para acordar un plan; después de eso tendré que pausar el trabajo y podría aplicar "
+        "el recargo pactado. Si ya pagaste, comparte el comprobante y lo cerramos."),
 }
 
-def followup(lang: str, client: str, invoice: str, amount: str, due: str, payment_ref: str = "") -> dict:
-    lang = lang if lang in TEMPLATES else "en"
-    msg = TEMPLATES[lang].format(client=client, invoice=invoice, amount=amount, due=due)
-    out = {"lang": lang, "message": msg, "payment_ref_included": False}
+def followup(lang: str, client: str, invoice: str, amount: str, due: str,
+             payment_ref: str = "", today: str = "", stage: str = "") -> dict:
+    lang = lang if lang in ("en", "es") else "en"
+    days = days_overdue(due, today)
+    stage = stage if stage in ("friendly", "firm", "final") else stage_for(days)
+    msg = TEMPLATES[(lang, stage)].format(client=client, invoice=invoice,
+                                          amount=amount, due=due, days=days)
+    out = {"lang": lang, "stage": stage, "days_overdue": days,
+           "message": msg, "payment_ref_included": False}
     if payment_ref:
         v = validate_payment_ref(payment_ref)
         out["payment_ref_check"] = v
